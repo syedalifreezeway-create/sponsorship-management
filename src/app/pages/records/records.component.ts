@@ -88,7 +88,8 @@ recordSavedDuringForm = false
     { value: 'saudizationChargedDate', label: 'Saudization Charged Date' },
     { value: 'medicalExpiryDate', label: 'Medical Insurance Expiry' },
     { value: 'qiwaExpiryDate', label: 'QIWA Contract Expiry' },
-    { value: 'nextIqamaDueDate', label: 'Next Iqama Expiry' },
+    { value: 'iqamaActualExpiryDate', label: 'Iqama Actual Expiry Date' },
+    { value: 'nextIqamaDueDate', label: 'Next Iqama Renewal Charge Date' },
     { value: 'nextSaudizationDueDate', label: 'Next Saudization / GOSI Due' },
   ];
 
@@ -100,6 +101,8 @@ recordSavedDuringForm = false
     { value: 'Total Cost Charged to Astra', label: 'Total Cost' },
     { value: 'createdAt', label: 'Creation Date' },
     { value: 'Iqama Renewal Charged Date', label: 'Iqama Charged Date' },
+    { value: 'Iqama Actual Expiry Date', label: 'Iqama Actual Expiry Date' },
+    { value: 'Next Due Date for Iqama Expiry', label: 'Next Iqama Renewal Charge Date' },
     { value: 'Saudization Charged Date', label: 'Saudization Charged Date' },
   ];
 
@@ -113,6 +116,7 @@ recordSavedDuringForm = false
     'Employee Iqama Profession',
     'Employee Total Salary',
     'Total Cost Charged to Astra',
+    'Iqama Actual Expiry Date',
     'Next Due Date for Iqama Expiry',
   ];
 
@@ -340,7 +344,7 @@ recordSavedDuringForm = false
   private saveColumns(): void {
     try {
       localStorage.setItem(
-        'sponsorship_records_columns_v2',
+        'sponsorship_records_columns_v3',
         JSON.stringify([...this.selectedColumns]),
       );
     } catch {
@@ -350,8 +354,8 @@ recordSavedDuringForm = false
 
   private restoreColumns(): void {
     try {
-      const current = localStorage.getItem('sponsorship_records_columns_v2');
-      const raw = current ?? localStorage.getItem('sponsorship_records_columns');
+      const current = localStorage.getItem('sponsorship_records_columns_v3');
+      const raw = current ?? localStorage.getItem('sponsorship_records_columns_v2') ?? localStorage.getItem('sponsorship_records_columns');
 
       if (!raw) return;
 
@@ -363,7 +367,7 @@ recordSavedDuringForm = false
         .map((column) => column.field)
         .filter((field) => saved.includes(field));
 
-      this.selectedColumns = new Set(['Serial Number', ...(!current ? ['Client Name'] : []), ...valid]);
+      this.selectedColumns = new Set(['Serial Number', ...(!current ? ['Client Name', 'Iqama Actual Expiry Date'] : []), ...valid]);
       if (!current) this.saveColumns();
     } catch {
       this.resetColumns();

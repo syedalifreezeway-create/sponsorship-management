@@ -4,7 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { finalize } from 'rxjs';
 import { ExpiryReportsService, ExpiryOverview, ExpiryKind, EXPIRY_CATEGORIES, EXPIRY_HEADERS, profileCells, csvDownload } from '../../services/expiry-reports.service';
-@Component({selector:'app-dashboard',standalone:true,imports:[CommonModule,FormsModule],templateUrl:'./dashboard.component.html',styleUrl:'./dashboard.component.scss'})
+@Component({selector:'app-dashboard',standalone:true,imports:[CommonModule,FormsModule],templateUrl:'./dashboard.component.html',styleUrls:['./dashboard.component.scss','./iqama-expiry-tiles.scss']})
 export class DashboardComponent implements OnInit {
   private readonly service=inject(ExpiryReportsService);private readonly destroyRef=inject(DestroyRef);private readonly cdr=inject(ChangeDetectorRef);
   readonly categories=EXPIRY_CATEGORIES;

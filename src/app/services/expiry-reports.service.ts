@@ -1,12 +1,13 @@
 import { Injectable } from '@angular/core';
 import { AuthService } from './auth.service';
 
-export type ExpiryKind = 'iqama' | 'saud' | 'medical' | 'qiwa';
+export type ExpiryKind = 'iqamaActual' | 'iqama' | 'saud' | 'medical' | 'qiwa';
 export const EXPIRY_CATEGORIES: {key: ExpiryKind; label: string; short: string; color: string}[] = [
-  {key:'iqama',label:'Iqama Expiry',short:'Iqama',color:'#43d8bb'},
-  {key:'saud',label:'Saudization / GOSI Due',short:'Saudization',color:'#66bce4'},
-  {key:'medical',label:'Medical Insurance Expiry',short:'Insurance',color:'#b4a5ff'},
-  {key:'qiwa',label:'QIWA Contract Expiry',short:'QIWA',color:'#d3ad65'}
+  {key:'iqamaActual',label:'Iqama Actual Expiry Date',short:'Actual Iqama expiry',color:'#08766f'},
+  {key:'iqama',label:'Next Iqama Renewal Charge Date',short:'Next Iqama charge',color:'#2185a1'},
+  {key:'saud',label:'Saudization / GOSI Due',short:'Saudization',color:'#256caa'},
+  {key:'medical',label:'Medical Insurance Expiry',short:'Insurance',color:'#7954a8'},
+  {key:'qiwa',label:'QIWA Contract Expiry',short:'QIWA',color:'#96651f'}
 ];
 export interface EmployeeProfile { clientName:string; employeeId:string; name:string; iqama:string; project:string; profession:string; jobTitle:string; }
 export interface ExpiryEmployee extends EmployeeProfile { dates: Record<ExpiryKind,string>; sourceSerials:Record<ExpiryKind,string>; upcoming:ExpiryKind[]; }

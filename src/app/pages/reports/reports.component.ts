@@ -25,7 +25,7 @@ const DETAILS: Record<string, {label: string; key: string}[]> = {
   insurance: [{label:'Medical insurance cost',key:'medicalInsuranceCost'}],
   saud: [{label:'Total Saudization charged',key:'totalSaudizationCharged'},{label:'Total GOSI charged',key:'totalGosiCharged'}]
 };
-const DUE_FIELDS: Record<string,string> = {nextIqamaDueDate:'Next Due Date for Iqama Expiry',nextSaudizationDueDate:'Next Due Date for Saudization and GOSI',medicalExpiryDate:'Medical Insurance Expiry Date',qiwaExpiryDate:'QIWA Contract Expiry Date'};
+const DUE_FIELDS: Record<string,string> = {iqamaActualExpiryDate:'Iqama Actual Expiry Date',nextIqamaDueDate:'Next Due Date for Iqama Expiry',nextSaudizationDueDate:'Next Due Date for Saudization and GOSI',medicalExpiryDate:'Medical Insurance Expiry Date',qiwaExpiryDate:'QIWA Contract Expiry Date'};
 @Component({selector:'app-reports',standalone:true,imports:[CommonModule,FormsModule],templateUrl:'./reports.component.html',styleUrl:'./reports.component.scss'})
 export class ReportsComponent implements OnInit {
   private readonly destroyRef=inject(DestroyRef);
@@ -36,7 +36,7 @@ export class ReportsComponent implements OnInit {
   readonly types: {value:ReportType;label:string}[] = [
     {value:'summary',label:'Overall financial summary'},{value:'client',label:'Client-wise costs'},{value:'employee',label:'Employee-wise costs'},{value:'project',label:'Project-wise costs'},{value:'profession',label:'Profession-wise costs'},{value:'jobTitle',label:'Job title-wise costs'},{value:'transfer',label:'Sponsorship transfer charges'},{value:'renewal',label:'Iqama renewal charges'},{value:'insurance',label:'Medical insurance charges'},{value:'saud',label:'Saudization & GOSI charges'},{value:'due',label:'Stored due dates'}
   ];
-  readonly dateFields=[{value:'',label:'All dates'},{value:'createdAt',label:'Record creation date'},{value:'iqamaChargedDate',label:'Iqama charged date'},{value:'saudizationChargedDate',label:'Saudization charged date'},{value:'medicalExpiryDate',label:'Medical insurance expiry'},{value:'qiwaExpiryDate',label:'QIWA contract expiry'},{value:'nextIqamaDueDate',label:'Next Iqama expiry'},{value:'nextSaudizationDueDate',label:'Next Saudization / GOSI due'}];
+  readonly dateFields=[{value:'',label:'All dates'},{value:'createdAt',label:'Record creation date'},{value:'iqamaChargedDate',label:'Iqama charged date'},{value:'saudizationChargedDate',label:'Saudization charged date'},{value:'medicalExpiryDate',label:'Medical insurance expiry'},{value:'qiwaExpiryDate',label:'QIWA contract expiry'},{value:'iqamaActualExpiryDate',label:'Iqama Actual Expiry Date'},{value:'nextIqamaDueDate',label:'Next Iqama Renewal Charge Date'},{value:'nextSaudizationDueDate',label:'Next Saudization / GOSI due'}];
   type:ReportType='summary'; activeType:ReportType='summary'; dateField=''; dateFrom=''; dateTo=''; search=''; client=''; clients:string[]=[]; project=''; profession=''; jobTitle=''; iqama=''; employeeId=''; includeDeleted=false; moreFilters=false;
   data:ReportData|null=null; applied:RecordsQuery|null=null; loading=false; exporting=false; error=''; notice='';
   ngOnInit():void {this.expiryService.getClients().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({next:r=>{this.clients=r.clients;this.cdr.markForCheck();},error:()=>{}});this.generate();}

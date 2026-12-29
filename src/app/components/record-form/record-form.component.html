@@ -38,7 +38,7 @@
             <div class="calculated" *ngIf="sectionIndex === 3">
               <div><span>MOL fees · auto</span><strong>{{ mol === null ? '—' : (mol | number:'1.2-2') }}</strong></div>
               <div><span>Jawazat fees · auto</span><strong>{{ jawazat === null ? '—' : (jawazat | number:'1.2-2') }}</strong></div>
-              <div><span>Next Iqama expiry · auto</span><strong>{{ nextIqama || '—' }}</strong></div>
+              <div><span>Next Iqama renewal charge · auto</span><strong>{{ nextIqama || '—' }}</strong></div>
             </div>
             <div class="calculated" *ngIf="sectionIndex === 4">
               <div><span>Total Saudization · auto</span><strong>{{ saudTotal === null ? '—' : (saudTotal | number:'1.2-2') }}</strong></div>

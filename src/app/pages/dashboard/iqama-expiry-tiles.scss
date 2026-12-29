@@ -1,0 +1,19 @@
+/* Separate stylesheet: retains locally customized dashboard.component.scss. */
+@media (min-width: 1251px) {
+  .expiry-grid.iqama-five-tiles { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .iqama-five-tiles .expiry-tile { padding: 14px 12px; }
+  .iqama-five-tiles .expiry-tile > span { min-height: 2.6em; line-height: 1.3; }
+}
+@media (min-width: 701px) and (max-width: 1250px) {
+  .expiry-grid.iqama-five-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 700px) {
+  .expiry-grid.iqama-five-tiles { grid-template-columns: 1fr; }
+}
+.expiry-grid.iqama-five-tiles .expiry-tile > strong { color: var(--tile-color) !important; }
+.iqama-five-tiles .expiry-tile { white-space: normal; }
+.dashboard-actions button, .grid-actions button { display: inline-flex; align-items: center; gap: 8px; }
+.button-icon { width: 18px; height: 18px; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.button-icon.spinning { animation: iqama-refresh-spin 1s linear infinite; }
+@keyframes iqama-refresh-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .button-icon.spinning { animation: none; } }

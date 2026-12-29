@@ -68,6 +68,7 @@ const SECTIONS: Section[] = [
   { title: 'Iqama renewal & medical insurance', fields: [
     { key: RENEWAL_MONTHS, label: 'Renewal months', kind: 'months' },
     { key: RENEWAL_DATE, label: 'Renewal charged date', kind: 'date' },
+    { key: 'Iqama Actual Expiry Date', label: 'Iqama Actual Expiry Date', kind: 'date' },
     { key: CHARGES[3], label: 'Jawazat fine (SAR)', kind: 'amount' },
     { key: CHARGES[4], label: 'Insurance cost (SAR)', kind: 'amount' },
     { key: INSURANCE_DATE, label: 'Insurance expiry date', kind: 'date' }

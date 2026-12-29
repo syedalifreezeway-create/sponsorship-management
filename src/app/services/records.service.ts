@@ -36,6 +36,7 @@ export const RECORD_COLUMNS: RecordColumn[] = [
   { field: 'QIWA Contract Expiry Date', label: 'QIWA Expiry', type: 'date' },
   { field: 'Iqama Renewal Months Required', label: 'Renewal Months', type: 'number' },
   { field: 'Iqama Renewal Charged Date', label: 'Iqama Charged Date', type: 'date' },
+  { field: 'Iqama Actual Expiry Date', label: 'Iqama Actual Expiry Date', type: 'date' },
   { field: 'Iqama Renewal MOL Fees', label: 'MOL Fees', type: 'currency' },
   { field: 'Iqama Renewal Jawazat Fees', label: 'Jawazat Fees', type: 'currency' },
   { field: 'Iqama Renewal Jawazat Fine', label: 'Jawazat Fine', type: 'currency' },
@@ -50,7 +51,7 @@ export const RECORD_COLUMNS: RecordColumn[] = [
   { field: 'Total Cost Charged to Astra', label: 'Total Cost Charged', type: 'currency' },
   { field: 'Saudization Charged Date', label: 'Saudization Charged Date', type: 'date' },
   { field: 'Next Due Date for Saudization and GOSI', label: 'Next Saudization Due', type: 'date' },
-  { field: 'Next Due Date for Iqama Expiry', label: 'Next Iqama Expiry', type: 'date' }
+  { field: 'Next Due Date for Iqama Expiry', label: 'Next Iqama Renewal Charge Date', type: 'date' }
 ];
 
 export interface RecordsQuery {
