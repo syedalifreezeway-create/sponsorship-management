@@ -290,7 +290,7 @@
         <p>{{ totalRecords | number }} records found</p>
       </div>
 
-      <div class="grid-controls">
+      <div class="grid-controls" style="display: -webkit-inline-box;">
         <!-- COLUMN SELECTOR -->
 
         <details class="columns-menu">
@@ -325,7 +325,6 @@
         </details>
 
         <select
-          class="page-size"
           [ngModel]="pageSize"
           [disabled]="loading"
           (ngModelChange)="changePageSize($event)"
