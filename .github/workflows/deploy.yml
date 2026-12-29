@@ -1,3 +1,4 @@
+
 name: Deploy Sponsorship Management
 
 on:
@@ -33,7 +34,13 @@ jobs:
         run: npm ci
 
       - name: Build Angular application
-        run: npx ng build --configuration production --base-href /
+        run: npx ng build --configuration production --base-href / --output-path=dist/production
+
+      - name: Verify production files
+        run: |
+          ls -la dist/production
+          find dist/production -name index.html
+          test -f dist/production/browser/index.html
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
@@ -41,7 +48,7 @@ jobs:
       - name: Upload production build
         uses: actions/upload-pages-artifact@v3
         with:
-          path: dist/sponsorship-management/browser
+          path: dist/production/browser
 
   deploy:
     needs: build
