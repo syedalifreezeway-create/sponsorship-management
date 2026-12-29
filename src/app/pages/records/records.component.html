@@ -14,7 +14,7 @@
     </div>
 
     <div class="header-actions">
-      <button
+      <button style="font-size: 14px;"
         type="button"
         class="secondary-button filter-toggle"
         [class.filter-open]="showFilters"
@@ -31,7 +31,7 @@
           <path d="M4 7h16M7 12h10M10 17h4" />
         </svg>
 
-        {{ showFilters ? "Hide Filters" : "Filters" }}
+        {{ showFilters ? "Hide Filters" : " 🝖 Filters" }}
 
         <svg
           class="filter-chevron"
@@ -44,7 +44,7 @@
         </svg>
       </button>
 
-      <button
+      <button style="font-size: 14px;"
         *ngIf="auth.canCreateRecords()"
         type="button"
         class="primary-button"
@@ -54,7 +54,7 @@
         + Add Record
       </button>
 
-      <button
+      <button style="font-size: 14px;"
         type="button"
         class="secondary-button"
         [disabled]="loading || actionLoading"
@@ -63,7 +63,7 @@
         ↻ Refresh
       </button>
 
-      <button
+      <button style="font-size: 14px;"
         type="button"
         class="secondary-button"
         [disabled]="!canExport"
@@ -102,7 +102,7 @@
       <span>TOTAL FILTERED COST</span>
 
       <strong>
-        <small>SAR</small>
+        <small style="color:aliceblue">SAR</small>
         {{ report ? (totalCost | number: "1.2-2") : "—" }}
       </strong>
 
