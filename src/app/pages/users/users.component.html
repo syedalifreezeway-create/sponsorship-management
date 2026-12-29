@@ -1,0 +1,28 @@
+<section class="users-page" *ngIf="auth.isAdmin(); else forbidden">
+  <header class="page-heading"><div><small>ACCESS CONTROL</small><h1>User Management</h1><p>Manage accounts and system permissions.</p></div><div class="header-actions"><button class="secondary" (click)="load()" [disabled]="busy">Refresh</button><button class="primary" (click)="openCreate()" [disabled]="busy">+ Add User</button></div></header>
+  <div class="summary-grid"><article><span>TOTAL USERS</span><strong>{{users.length}}</strong></article><article><span>ACTIVE USERS</span><strong>{{activeCount}}</strong></article><article><span>INACTIVE USERS</span><strong class="inactive">{{users.length - activeCount}}</strong></article></div>
+  <p class="message error" role="alert" *ngIf="error">{{error}}</p><p class="message success" role="status" *ngIf="success">{{success}}</p>
+  <section class="panel">
+    <div class="filters"><label>USERNAME<input [(ngModel)]="search" placeholder="Search username..."></label><label>ROLE<select [(ngModel)]="roleFilter"><option value="">All roles</option><option *ngFor="let r of roles" [value]="r">{{r}}</option></select></label><label>STATUS<select [(ngModel)]="statusFilter"><option value="">All statuses</option><option value="active">Active</option><option value="inactive">Inactive</option></select></label></div>
+    <div class="table-wrap"><table><thead><tr><th>USERNAME</th><th>ROLE</th><th>STATUS</th><th>CREATED AT</th><th>LAST LOGIN</th><th>ACTIONS</th></tr></thead><tbody>
+      <tr *ngFor="let u of filteredUsers"><td><b>{{u.username}}</b> <small *ngIf="self(u)">(You)</small></td><td>{{u.role}}</td><td><span class="status" [class.inactive]="!u.active">● {{u.active ? 'Active' : 'Inactive'}}</span></td><td>{{u.createdAt || '—'}}</td><td>{{u.lastLogin || 'Never'}}</td><td><div class="actions">
+        <button type="button" class="icon-btn" title="Edit role" aria-label="Edit role" [disabled]="busy || self(u)" (click)="openEdit(u)"><svg viewBox="0 0 24 24"><path d="m14 5 5 5M4 20l4.5-1 12-12a2.1 2.1 0 0 0-3-3l-12 12L4 20Z"/></svg></button>
+        <button type="button" class="icon-btn key" title="Reset password" aria-label="Reset password" [disabled]="busy || self(u) || !u.active" (click)="reset(u)"><svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="5"/><path d="m12 11 8-8 2 2-3 3 2 2-2 2-2-2-3 3"/></svg></button>
+        <button type="button" class="icon-btn" [class.inactive]="u.active" [title]="u.active ? 'Deactivate' : 'Activate'" [attr.aria-label]="u.active ? 'Deactivate user' : 'Activate user'" [disabled]="busy || self(u)" (click)="toggle(u)"><svg viewBox="0 0 24 24"><path d="M12 2v10M6 5a9 9 0 1 0 12 0"/></svg></button>
+      </div></td></tr>
+      <tr *ngIf="!filteredUsers.length"><td colspan="6" class="empty">{{loading ? 'Loading users...' : error ? 'Unable to load accounts.' : 'No matching users.'}}</td></tr>
+    </tbody></table></div><footer>{{filteredUsers.length}} of {{users.length}} users</footer>
+  </section>
+  <div class="backdrop" *ngIf="modal"><section class="dialog" role="dialog" aria-modal="true" aria-labelledby="user-dialog-title"><header><h2 id="user-dialog-title">{{modal === 'create' ? 'Create New User' : 'Edit User Role'}}</h2><button class="secondary" [disabled]="saving" (click)="closeModal()" aria-label="Close dialog">×</button></header>
+    <form (ngSubmit)="save()" novalidate>
+      <label>USERNAME<input name="username" [ngModel]="username" (ngModelChange)="onUsernameChange($event)" [readonly]="modal === 'edit'" [disabled]="saving" autocomplete="off" required [class.invalid-field]="usernameError" [attr.aria-invalid]="!!usernameError" [attr.aria-describedby]="usernameError ? 'username-error' : (modal === 'create' ? 'username-hint' : null)">
+        <small id="username-error" class="field-error" role="alert" *ngIf="usernameError">{{usernameError}}</small>
+        <small id="username-hint" class="field-hint" *ngIf="modal === 'create' && !usernameError">3–40 characters. No spaces. Example: syed.ali</small>
+      </label>
+      <label>USER ROLE<select name="role" [ngModel]="role" (ngModelChange)="onRoleChange($event)" [disabled]="saving" [class.invalid-field]="roleError" [attr.aria-invalid]="!!roleError" [attr.aria-describedby]="roleError ? 'role-error' : null"><option *ngFor="let r of roles" [ngValue]="r">{{r}}</option></select>
+        <small id="role-error" class="field-error" role="alert" *ngIf="roleError">{{roleError}}</small>
+      </label><p class="hint">{{modal === 'create' ? 'A temporary password will be generated automatically.' : 'Changing roles invalidates existing sessions.'}}</p><p class="message error" *ngIf="formError" role="alert">{{formError}}</p><div class="dialog-actions"><button type="button" class="secondary" [disabled]="saving" (click)="closeModal()">Cancel</button><button class="primary" type="submit" [disabled]="busy">{{saving ? 'Saving...' : modal === 'create' ? 'Create User' : 'Save Changes'}}</button></div></form>
+  </section></div>
+  <div class="backdrop" *ngIf="credential as c"><section class="dialog" role="dialog" aria-modal="true" aria-labelledby="password-title"><h2 id="password-title">Temporary Password</h2><p>Account: <b>{{c.username}}</b></p><p class="hint">Share this password securely. It will not be displayed again after closing.</p><label>PASSWORD<input readonly [value]="c.temporaryPassword" autocomplete="off"></label><p class="hint" role="status">{{copyMessage}}</p><div class="dialog-actions"><button class="secondary" (click)="copyPassword()">Copy Password</button><button class="primary" (click)="closeCredential()">Done</button></div></section></div>
+</section>
+<ng-template #forbidden><p role="alert">Administrator access is required.</p></ng-template>

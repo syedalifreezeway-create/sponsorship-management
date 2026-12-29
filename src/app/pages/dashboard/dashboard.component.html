@@ -1,0 +1,346 @@
+<div class="dashboard-page">
+  <header class="page-heading">
+    <div>
+      <div class="eyebrow">OPERATIONS &amp; FINANCIAL INTELLIGENCE</div>
+      <h1>Dashboard overview</h1>
+      <p>Monitor sponsorship costs, workforce and upcoming obligations.</p>
+    </div>
+    <div class="dashboard-actions">
+      <button
+        class="primary-button"
+        type="button"
+        (click)="refresh()"
+        [disabled]="loading"
+      >
+        <svg
+          class="button-icon"
+          [class.spinning]="loading"
+          viewBox="0 0 24 24"
+          fill="none"
+          aria-hidden="true"
+        >
+          <path d="M20 7v5h-5" />
+          <path d="M4 17v-5h5" />
+          <path d="M6.1 7a7 7 0 0 1 11.6-1L20 9" />
+          <path d="M4 15l2.3 3A7 7 0 0 0 17.9 17" />
+        </svg>
+
+        {{ loading ? "Refreshing..." : "Refresh Dashboard" }}
+      </button>
+      <select
+        id="dashboard-client"
+        class="client-select"
+        aria-label="Client Name"
+        [(ngModel)]="client"
+        [disabled]="loading"
+        (ngModelChange)="refresh()"
+      >
+        <option value="">All Clients</option>
+        <option *ngFor="let c of data?.clients || []" [value]="c">
+          {{ c }}
+        </option>
+      </select>
+    </div>
+  </header>
+  <div class="message error" *ngIf="error" role="alert">{{ error }}</div>
+  <div *ngIf="loading" class="message" role="status">Loading dashboard…</div>
+  <ng-container *ngIf="data as d">
+    <p class="note">Showing: {{ d.selectedClient || "All Clients" }}</p>
+    <div class="summary-grid">
+      <article class="summary-card">
+        <span>TOTAL RECORDS</span
+        ><strong>{{ amount("totalRecords") | number }}</strong>
+        <p>Active transactions</p>
+      </article>
+      <article class="summary-card">
+        <span>UNIQUE EMPLOYEES</span
+        ><strong>{{ amount("uniqueEmployees") | number }}</strong>
+        <p>Distinct Iqama numbers</p>
+      </article>
+      <article class="summary-card cost-summary">
+        <span>TOTAL CHARGES · SAR</span
+        ><strong>{{ total | number: "1.2-2" }}</strong>
+        <p>All active transactions</p>
+      </article>
+    </div>
+    <section class="expiry-section">
+      <div class="section-heading">
+        <div>
+          <h2>Upcoming expiries · Next 30 Days</h2>
+          <p>
+            {{ d.window.from | date: "dd MMM yyyy" : "UTC" }} –
+            {{ d.window.to | date: "dd MMM yyyy" : "UTC" }} · Saudi Arabia dates
+          </p>
+        </div>
+        <button
+          class="secondary-button"
+          type="button"
+          (click)="select('upcoming')"
+          [class.selected]="selection === 'upcoming'"
+        >
+          All upcoming ({{ d.upcomingEmployees }})
+        </button>
+      </div>
+      <div class="expiry-grid">
+        <button
+          *ngFor="let c of categories"
+          class="expiry-tile"
+          type="button"
+          [class.selected]="selection === c.key"
+          [attr.aria-pressed]="selection === c.key"
+          (click)="select(c.key)"
+        >
+          <span>{{ c.label }}</span
+          ><strong [style.color]="c.color">{{ count(c.key) | number }}</strong
+          ><small>employees</small>
+        </button>
+      </div>
+      <p class="note">
+        Latest recorded date per client, employee and category. A person with
+        records for more than one client can appear in multiple client groups.
+        Counts can overlap; dates are not live government portal information.
+      </p>
+    </section>
+    <div class="chart-grid chart-pair">
+      <section class="report-panel breakdown donut-panel">
+        <h2>Financial cost breakdown</h2>
+        <p class="chart-subtitle">Distribution of total recorded charges</p>
+        <div class="donut-wrap">
+          <div
+            class="donut-ring"
+            [style.background]="donutGradient"
+            role="img"
+            [attr.aria-label]="'Financial cost breakdown, total SAR ' + total"
+          >
+            <div class="donut-center">
+              <span>TOTAL SAR</span
+              ><strong>{{ total | number: "1.0-2" }}</strong>
+            </div>
+          </div>
+        </div>
+        <div class="cost-legend">
+          <div
+            class="legend-row"
+            *ngFor="let c of costCategories"
+            [attr.title]="
+              c.label + ': SAR ' + (amount(c.key) | number: '1.2-2')
+            "
+          >
+            <i [style.background]="c.color"></i><span>{{ c.label }}</span
+            ><strong>{{ costShare(c.key) | number: "1.0-1" }}%</strong>
+          </div>
+        </div>
+        <p class="note" *ngIf="!costTotal">No financial charges recorded.</p>
+      </section>
+      <section class="report-panel breakdown monthly-panel">
+        <h2>Monthly financial charges</h2>
+        <p>Last six calendar months · by record creation date · SAR</p>
+        <div
+          class="vertical-chart"
+          role="group"
+          aria-label="Monthly financial charges in SAR"
+        >
+          <div class="axis-labels">
+            <span *ngFor="let tick of axisTicks">{{
+              tick | number: "1.0-2"
+            }}</span>
+          </div>
+          <div class="plot-area">
+            <div class="plot-lines" aria-hidden="true">
+              <i *ngFor="let tick of axisTicks"></i>
+            </div>
+            <div class="plot-columns">
+              <div
+                *ngFor="let m of months; let last = last"
+                class="plot-column"
+              >
+                <div class="column-slot">
+                  <div
+                    class="vertical-bar"
+                    [class.current-month]="last"
+                    [style.height.%]="(m.totalCostCharged / monthScale) * 100"
+                    [attr.title]="
+                      m.month +
+                      ': SAR ' +
+                      (m.totalCostCharged | number: '1.2-2') +
+                      ' · ' +
+                      m.recordsCreated +
+                      ' records'
+                    "
+                  >
+                    <span class="chart-tooltip"
+                      >{{ m.month }} · SAR
+                      {{ m.totalCostCharged | number: "1.2-2" }}</span
+                    >
+                  </div>
+                </div>
+                <span class="month-label">{{ m.label }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <h2 class="distribution-heading">Expiry Distribution</h2>
+        <div class="expiry-distribution">
+          <div *ngFor="let c of categories">
+            <div class="bar-label">
+              <span>{{ c.short }}</span
+              ><strong>{{ count(c.key) }}</strong>
+            </div>
+            <div class="track">
+              <div
+                [style.width.%]="(count(c.key) / maxExpiry) * 100"
+                [style.background]="c.color"
+              ></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+    <section class="report-panel results">
+      <div class="grid-header">
+        <h2>Client-wise Financial Summary</h2>
+        <p>Matching active transactions · SAR</p>
+      </div>
+      <div class="table-container">
+        <table class="report-table">
+          <thead>
+            <tr>
+              <th>Client Name</th>
+              <th>Records</th>
+              <th>Unique Employees</th>
+              <th>Total Charges (SAR)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let c of d.clientSummary">
+              <td>{{ c.name }}</td>
+              <td>{{ c.records | number }}</td>
+              <td>{{ c.uniqueEmployees | number }}</td>
+              <td>{{ c.totalCostCharged | number: "1.2-2" }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <section class="report-panel results" id="expiry-employee-grid">
+      <div class="grid-header">
+        <div class="section-heading">
+          <div>
+            <h2>{{ selectedLabel }}</h2>
+            <p>
+              {{ filtered.length | number }} matching employees · one row per
+              client and Iqama
+            </p>
+          </div>
+          <div class="grid-actions">
+            <button
+              type="button"
+              class="secondary-button"
+              (click)="select('all', false)"
+            >
+              Show All Employees
+            </button>
+            <button
+              type="button"
+              class="primary-button"
+              [disabled]="loading || !filtered.length"
+              (click)="exportGrid()"
+            >
+              <svg
+                class="button-icon"
+                viewBox="0 0 24 24"
+                fill="none"
+                aria-hidden="true"
+              >
+                <path d="M12 3v12" />
+                <path d="m7 10 5 5 5-5" />
+                <path d="M4 16v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4" />
+              </svg>
+
+              Export CSV
+            </button>
+          </div>
+        </div>
+        <div class="field search-field">
+          <label for="dashboard-search">SEARCH EMPLOYEES</label
+          ><input
+            id="dashboard-search"
+            [(ngModel)]="search"
+            (ngModelChange)="page = 1"
+            placeholder="Client, name, Iqama, employee ID, project…"
+          />
+        </div>
+      </div>
+      <div class="table-container" *ngIf="filtered.length; else empty">
+        <table class="report-table">
+          <thead>
+            <tr>
+              <th>Client Name</th>
+              <th>Employee ID</th>
+              <th>Employee Name</th>
+              <th>Iqama Number</th>
+              <th>Project</th>
+              <th>Job Title</th>
+              <th *ngFor="let c of displayedCategories">{{ c.label }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let e of pageRows">
+              <td>{{ e.clientName || "Unassigned" }}</td>
+              <td>{{ e.employeeId || "—" }}</td>
+              <td>{{ e.name || "—" }}</td>
+              <td>{{ e.iqama }}</td>
+              <td>{{ e.project || "—" }}</td>
+              <td>{{ e.jobTitle || "—" }}</td>
+              <td
+                *ngFor="let c of displayedCategories"
+                [class.upcoming-date]="e.upcoming.includes(c.key)"
+                [attr.title]="
+                  e.sourceSerials[c.key]
+                    ? 'Source: ' + e.sourceSerials[c.key]
+                    : null
+                "
+              >
+                {{ e.dates[c.key] || "—" }}
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <ng-template #empty
+        ><div class="empty-state">No matching employees.</div></ng-template
+      >
+      <footer class="pagination" *ngIf="totalPages > 0">
+        <span>Page {{ page }} of {{ totalPages }}</span
+        ><button
+          type="button"
+          class="secondary-button"
+          [disabled]="page <= 1"
+          (click)="page = page - 1"
+        >
+          Previous</button
+        ><button
+          type="button"
+          class="secondary-button"
+          [disabled]="page >= totalPages"
+          (click)="page = page + 1"
+        >
+          Next
+        </button>
+      </footer>
+      <p class="note" *ngIf="d.missingIqamaRecords">
+        {{ d.missingIqamaRecords }} transactions without an Iqama number are
+        excluded from employee expiry counts but included in financial totals.
+      </p>
+    </section>
+    <section class="report-panel breakdown transfer-details">
+      <h2>Transfer &amp; Renewal Details</h2>
+      <div class="detail-grid">
+        <div class="detail-row" *ngFor="let item of details">
+          <span>{{ item.label }}</span
+          ><strong>{{ amount(item.key) | number: "1.2-2" }} SAR</strong>
+        </div>
+      </div>
+    </section>
+  </ng-container>
+</div>

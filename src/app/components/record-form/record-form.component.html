@@ -1,0 +1,63 @@
+<div class="entry-backdrop">
+  <section class="entry-modal" role="dialog" aria-modal="true" aria-labelledby="entry-title">
+    <header class="entry-header">
+      <div>
+        <div class="eyebrow">SPONSORSHIP MANAGEMENT</div>
+        <h2 id="entry-title">{{ editing ? 'Edit Sponsorship Record' : 'Add Sponsorship Record' }}</h2>
+        <p>{{ editing ? serialNumber : 'New serial number assigned automatically' }} · All charges in SAR</p>
+      </div>
+      <button class="close" type="button" aria-label="Close form" [disabled]="saving" (click)="close()">×</button>
+    </header>
+
+    <form class="entry-form" novalidate (ngSubmit)="save()">
+      <div class="entry-body">
+        <div class="message error" role="alert" *ngIf="errorMessage">{{ errorMessage }}</div>
+        <div class="message success" role="status" *ngIf="successMessage">{{ successMessage }}</div>
+        <div class="message" role="status" *ngIf="loading">Loading current record…</div>
+        <button *ngIf="editing && permitted && !loading && !ready" type="button" class="secondary" (click)="loadExisting()">Retry loading record</button>
+        <fieldset *ngIf="ready" [disabled]="saving" class="entry-sections">
+          <section *ngFor="let group of sections; let sectionIndex = index" class="form-section" [class.employee-section]="sectionIndex === 0" [class.salary-section]="sectionIndex === 1" [class.transfer-section]="sectionIndex === 2" [class.renewal-section]="sectionIndex === 3" [class.saud-section]="sectionIndex === 4">
+            <h3><span>0{{ sectionIndex + 1 }}</span>{{ group.title }}</h3>
+            <div class="field-grid">
+              <div *ngFor="let field of group.fields; let fieldIndex = index" class="field" [class.iqama-field]="field.key === iqamaKey" [class.invalid]="errors[field.key]">
+                <label [attr.for]="'entry-' + sectionIndex + '-' + fieldIndex">{{ field.label }}<span *ngIf="field.required" class="required"> *</span></label>
+                <ng-container [ngSwitch]="field.kind">
+                  <div *ngSwitchCase="'text'" class="text-wrap">
+                    <input type="text" [id]="'entry-' + sectionIndex + '-' + fieldIndex" [name]="field.key" [ngModel]="values[field.key]" (ngModelChange)="change(field, $event)" (blur)="field.key === iqamaKey ? lookup() : null" [attr.inputmode]="field.key === iqamaKey ? 'numeric' : null" [attr.aria-invalid]="!!errors[field.key]" [attr.aria-required]="!!field.required" [attr.list]="field.key === 'Client Name' ? 'entry-client-names' : null" autocomplete="off" />
+                    <datalist *ngIf="field.key === 'Client Name'" id="entry-client-names"><option *ngFor="let c of clients" [value]="c"></option></datalist>
+                    <button *ngIf="field.key === iqamaKey && !editing" type="button" class="lookup" [disabled]="lookingUp || !values[iqamaKey]" (click)="lookup(true)">{{ lookingUp ? '…' : 'Lookup' }}</button>
+                  </div>
+                  <input *ngSwitchCase="'date'" type="date" [id]="'entry-' + sectionIndex + '-' + fieldIndex" [name]="field.key" [ngModel]="values[field.key]" (ngModelChange)="change(field, $event)" [attr.aria-invalid]="!!errors[field.key]" />
+                  <input *ngSwitchDefault type="number" min="0" [step]="field.kind === 'months' ? '1' : 'any'" [id]="'entry-' + sectionIndex + '-' + fieldIndex" [name]="field.key" [ngModel]="values[field.key] === '' ? null : values[field.key]" (ngModelChange)="change(field, $event)" [attr.aria-invalid]="!!errors[field.key]" />
+                </ng-container>
+                <small *ngIf="errors[field.key]" class="field-error">{{ errors[field.key] }}</small>
+              </div>
+            </div>
+            <div class="lookup-note" role="status" *ngIf="sectionIndex === 0 && lookupMessage">{{ lookupMessage }}</div>
+            <div class="calculated" *ngIf="sectionIndex === 1"><div><span>Total salary · auto</span><strong>{{ totalSalary === null ? '—' : (totalSalary | number:'1.2-2') }}</strong></div></div>
+            <div class="calculated" *ngIf="sectionIndex === 3">
+              <div><span>MOL fees · auto</span><strong>{{ mol === null ? '—' : (mol | number:'1.2-2') }}</strong></div>
+              <div><span>Jawazat fees · auto</span><strong>{{ jawazat === null ? '—' : (jawazat | number:'1.2-2') }}</strong></div>
+              <div><span>Next Iqama expiry · auto</span><strong>{{ nextIqama || '—' }}</strong></div>
+            </div>
+            <div class="calculated" *ngIf="sectionIndex === 4">
+              <div><span>Total Saudization · auto</span><strong>{{ saudTotal === null ? '—' : (saudTotal | number:'1.2-2') }}</strong></div>
+              <div><span>Monthly GOSI · 2%</span><strong>{{ gosiMonthly === null ? '—' : (gosiMonthly | number:'1.2-2') }}</strong></div>
+              <div><span>Total GOSI · auto</span><strong>{{ gosiTotal === null ? '—' : (gosiTotal | number:'1.2-2') }}</strong></div>
+              <div><span>Next due date · auto</span><strong>{{ nextSaud || '—' }}</strong></div>
+            </div>
+          </section>
+        </fieldset>
+      </div>
+      <footer class="entry-footer">
+        <div class="total"><span>TOTAL COST CHARGED · AUTO</span><strong>SAR {{ totalCost === null ? '—' : (totalCost | number:'1.2-2') }}</strong><small>Salary is not directly included in charges.</small></div>
+        <div class="footer-actions">
+          <span class="required-note">* Required</span>
+          <button type="button" class="secondary" [disabled]="saving" (click)="close()">Cancel</button>
+          <button *ngIf="!editing" type="button" class="secondary accent" [disabled]="!ready || !permitted || saving || lookingUp" (click)="save(true)">Save &amp; Add Another</button>
+          <button type="submit" class="primary" [disabled]="!ready || !permitted || saving || lookingUp">{{ saving ? 'Saving…' : editing ? 'Save Changes' : 'Save Record' }}</button>
+        </div>
+      </footer>
+    </form>
+  </section>
+</div>

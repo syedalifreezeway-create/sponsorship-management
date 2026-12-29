@@ -1,0 +1,262 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; background: #f1f5f4; font-family: Inter, 'Segoe UI', sans-serif; }
+html { font-size: 16px; }
+body { font-size: 15px; line-height: 1.5; }
+button, input, select, textarea { font: inherit; }
+input, select, textarea { font-size: 15px !important; }
+button { font-size: 14px; }
+label { font-size: 14px !important; font-weight: 500; }
+input::placeholder, textarea::placeholder { font-size: 14px !important; }
+small,.caption,.description,.subtitle,.helper-text,.help-text,.hint,.field-error,.lookup-note,.required-note { font-size: 13px !important; line-height: 1.5; }
+.nav-label { font-size: 15px !important; font-weight: 500; }
+.nav-heading { font-size: 12px !important; font-weight: 600; }
+.workspace-label,.connection-status,.version { font-size: 12px !important; }
+.system-status strong { font-size: 14px !important; }
+.system-status small { font-size: 12px !important; }
+.breadcrumb { font-size: 15px !important; }
+.profile-details strong,.profile-dropdown button { font-size: 14px !important; }
+.profile-details small { font-size: 13px !important; }
+.dropdown-heading { font-size: 12px !important; }
+.page-heading h1 { font-size: 30px !important; }
+.page-heading p { font-size: 15px !important; }
+.eyebrow,.panel-eyebrow { font-size: 12px !important; font-weight: 600; letter-spacing: 1px; }
+.panel-header h2,.panel-heading h2,.grid-header h2 { font-size: 20px !important; }
+.panel-header p,.panel-heading p,.grid-header p { font-size: 14px !important; }
+.kpi-label { font-size: 15px !important; }
+.kpi-tag,.panel-tag { font-size: 12px !important; }
+.kpi-description { font-size: 13px !important; }
+.kpi-value { font-size: 30px !important; }
+.total-cost-label,.total-cost-content p { font-size: 14px !important; }
+.updated-time span,.updated-time strong { font-size: 13px !important; }
+.chart-axis,.month-label,.chart-legend,.bar-tooltip,.breakdown-label,.breakdown-top,.other-charges { font-size: 13px !important; }
+.records-table th,.activity-table th { font-size: 13px !important; font-weight: 600; }
+.records-table td,.activity-table td { font-size: 14px !important; line-height: 1.5; }
+.sort-button { font-size: 13px !important; }
+.serial-cell,.employee-cell,.money-cell { font-size: 14px !important; }
+.status-badge { font-size: 12px !important; }
+.action-button { font-size: 13px !important; font-weight: 500; }
+.field label,.checkbox-label,.columns-list label { font-size: 14px !important; }
+.columns-heading strong { font-size: 15px !important; }
+.column-actions button,.page-size { font-size: 13px !important; }
+.summary-card > span { font-size: 14px !important; }
+.summary-card > strong { font-size: 28px !important; }
+.summary-card > small { font-size: 13px !important; }
+.grid-footer,.page-indicator,.pagination button { font-size: 14px !important; }
+.detail-item label { font-size: 13px !important; }
+.detail-item strong { font-size: 15px !important; }
+.modal-header h2 { font-size: 24px !important; }
+.modal-header p { font-size: 14px !important; }
+.entry-header h2 { font-size: 26px !important; }
+.entry-header p { font-size: 14px !important; }
+.form-section h3 { font-size: 16px !important; }
+.calculated span { font-size: 13px !important; }
+.calculated strong { font-size: 16px !important; }
+.lookup { font-size: 13px !important; }
+.entry-footer button { font-size: 14px !important; }
+.form-heading h2 { font-size: 28px !important; }
+.form-heading p { font-size: 15px !important; }
+.welcome-label,.remember-option,.secure-label,.password-toggle,.security-note { font-size: 13px !important; }
+.login-button { font-size: 15px !important; }
+.error-message,.success-message,.error-banner,.loading-banner,.message,.empty-state p { font-size: 14px !important; }
+.main-footer { font-size: 13px !important; }
+@media (max-width: 600px) {
+  .page-heading h1 { font-size: 25px !important; }
+  .entry-header h2,.modal-header h2 { font-size: 21px !important; }
+  .kpi-value,.summary-card > strong { font-size: 25px !important; }
+}
+/* Shared workspace refinements; scoped to authenticated layout. */
+.app-shell { color-scheme: light; --accent: #087b70; scrollbar-color: #b9cec7 #b9cec7; }
+.app-shell :where(button, a, input, select, textarea, summary):focus-visible { outline: 2px solid #087b70; outline-offset: 2px; }
+.app-shell :where(.records-table, .report-table, .activity-table) th, .app-shell .records-table th .sort-button, .app-shell .filter-panel .field label, .app-shell .summary-card > span { color: #203a35 !important; }
+.app-shell .table-container { scrollbar-width: thin; scrollbar-color: #b9cec7 #b9cec7; }
+.app-shell :where(input, select, textarea) { max-width: 100%; }
+
+:root { color-scheme: light; --accent:#087b70; }
+html,body {background:#f1f5f4;color:#203a35;}
+.app-shell {color-scheme:light;--accent:#087b70;scrollbar-color:#b9cfca #edf4f2;}
+.app-shell :where(.records-table,.report-table,.activity-table) th,.app-shell .records-table th .sort-button,.app-shell .filter-panel .field label,.app-shell .summary-card>span {color:#203a35!important;}
+.app-shell :where(input,select,textarea) {color-scheme:light;}
+.app-shell .table-container {scrollbar-color:#b9cfca #edf4f2;}
+
+
+/* Platinum Emerald Enterprise — premium finish */
+
+:root {
+ --pe-ink:#193c38; --pe-muted:#526e69; --pe-accent:#08766f;
+ --pe-border:#c9dbd7; --pe-paper:linear-gradient(145deg,#fff 0%,#f9fcfc 48%,#eaf1f0 100%);
+ --pe-metal:linear-gradient(155deg,#149e8f 0%,#08766f 38%,#0c897e 70%,#064d52 100%);
+ --pe-shadow:0 1px 2px #183d4610,0 7px 20px #234c5910, inset 0 1px 0 #fff;
+ --pe-workspace:radial-gradient(ellipse at 88% 0%,#b4ddd1 0%,transparent 43%),radial-gradient(ellipse at 10% 70%,#e5eeeb 0%,transparent 50%),linear-gradient(135deg,#e6efef,#f5f8fa 55%,#dce9e6);
+}
+html,body{background:#e6efef;color:var(--pe-ink);accent-color:var(--pe-accent)}
+.app-shell{--accent:var(--pe-accent);background:var(--pe-workspace);}
+.app-shell :where(.records-table,.report-table,.activity-table) th,.app-shell .records-table th .sort-button,.app-shell .filter-panel .field label,.app-shell .summary-card>span{color:var(--pe-ink)!important;}
+.app-shell .summary-card.cost-summary>span{color:#fff!important;}
+:where(button,a,input,select,textarea,summary):focus-visible{outline:2px solid #08766f;outline-offset:3px;}
+::selection{background:#bce8dc;color:#123e3a;}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important;}}
+
+
+/* Original full-page preview palette */
+:root {
+ --pe-paper: linear-gradient(145deg,#fff 0%,#f9fcfc 70%,#eaf1f0 100%);
+ --pe-metal: linear-gradient(145deg,#08766f 0%,#149e8f 45%,#0c897e 48%,#064d52 100%);
+ --pe-workspace: radial-gradient(ellipse at 92% 0%,#b4ddd155,transparent 48%),linear-gradient(135deg,#e6efef,#f5f8fa 50%,#dce9e6);
+ --pe-shadow: 0 4px 12px #355f5918,inset 0 1px 0 #fff;
+}
+
+/* Reference screenshot finish */
+:root{--pe-ink:#193c38;--pe-muted:#4c6963;--pe-paper:linear-gradient(155deg,#fff 0%,#f8fcfb 52%,#e4efed 100%);--pe-metal:linear-gradient(167deg,#3aaf9f 0%,#168c80 24%,#08736c 52%,#064d52 100%);--pe-shadow:0 5px 13px rgba(36,79,70,.10),inset 0 1px 0 #fff;--pe-workspace:radial-gradient(ellipse at 95% 0%,#d5e7e4 0%,transparent 46%),radial-gradient(ellipse at 42% 30%,#fff9,transparent 50%),linear-gradient(135deg,#e6efee,#f2f7f6 52%,#dceae7);}
+.app-shell .summary-card.cost-summary>span{color:white!important}
+
+/* Prevent unnecessary scrolling on the login page */
+
+@media (min-width: 901px) {
+  html:has(app-login),
+  body:has(app-login) {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    overflow: hidden !important;
+  }
+}
+
+
+/* ==========================================
+   PREMIUM CLIENT DROPDOWNS
+   ========================================== */
+
+select {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 10px 38px 10px 14px;
+
+  appearance: none;
+  -webkit-appearance: none;
+
+  color: #193c38 !important;
+  background-color: #fbfdfd !important;
+
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%2308766f' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"),
+    linear-gradient(180deg, #ffffff, #edf5f2) !important;
+
+  background-repeat: no-repeat !important;
+  background-position: right 12px center, center !important;
+  background-size: 18px, 100% !important;
+
+  border: 1px solid #bad3cb !important;
+  border-radius: 9px;
+  box-shadow: inset 0 1px 2px #ffffff,
+              0 2px 5px #193c3808;
+
+  cursor: pointer;
+  transition: border-color .2s, box-shadow .2s;
+}
+
+select:hover:not(:disabled) {
+  border-color: #70b5a7 !important;
+}
+
+select:focus {
+  outline: none !important;
+  border-color: #08766f !important;
+  box-shadow: 0 0 0 3px #08766f12 !important;
+}
+
+select option {
+  background-color: #f5faf8 !important;
+  color: #193c38 !important;
+  font-size: 14px;
+  font-weight: 500;
+  padding: 12px 16px;
+}
+
+select option:checked {
+  background-color: #08766f !important;
+  color: #ffffff !important;
+}
+
+select:disabled {
+  opacity: .65;
+  cursor: not-allowed;
+}
+
+
+/* Client dropdown sizing */
+
+select[name="client"],
+select[name="clientName"],
+select[id="client"],
+select[id="clientName"],
+.client-select {
+  width: 100%;
+  min-width: 0;
+}
+
+/* Dashboard client selector */
+
+.dashboard-page .page-heading select {
+  width: 260px;
+  max-width: 100%;
+  flex-shrink: 0;
+}
+
+/* Filter and entry form selectors */
+
+.records-page select,
+.reports-page select,
+.entry-modal select {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+/* Mobile responsiveness */
+
+@media (max-width: 600px) {
+  .dashboard-page .page-heading select {
+    width: 100%;
+  }
+}
+
+
+/* Emerald dropdown option styling */
+
+select {
+  color-scheme: light;
+  accent-color: #08766f;
+}
+
+select option {
+  background: #f5faf8 !important;
+  color: #193c38 !important;
+}
+
+select option:hover,
+select option:focus,
+select option:checked {
+  background: #08766f !important;
+  color: #ffffff !important;
+  box-shadow: 0 0 10px 100px #08766f inset;
+}
+
+/* Dashboard client dropdown width */
+
+.dashboard-page .page-heading select {
+  width: 25% !important;
+  min-width: 180px;
+  max-width: none !important;
+  flex-shrink: 0;
+}
+
+/* Responsive dropdown width */
+
+@media (max-width: 768px) {
+  .dashboard-page .page-heading select {
+    width: 100% !important;
+    min-width: 0;
+  }
+}

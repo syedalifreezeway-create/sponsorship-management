@@ -1,0 +1,613 @@
+<div class="records-page">
+  <!-- PAGE HEADER -->
+
+  <section class="page-heading">
+    <div>
+      <div class="eyebrow">WORKFORCE MANAGEMENT</div>
+
+      <h1>Employee Records</h1>
+
+      <p>
+        Manage employee information, sponsorship records and operational
+        charges.
+      </p>
+    </div>
+
+    <div class="header-actions">
+      <button
+        type="button"
+        class="secondary-button filter-toggle"
+        [class.filter-open]="showFilters"
+        [attr.aria-expanded]="showFilters"
+        aria-controls="records-filter-panel"
+        (click)="toggleFilters()"
+      >
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.7"
+        >
+          <path d="M4 7h16M7 12h10M10 17h4" />
+        </svg>
+
+        {{ showFilters ? "Hide Filters" : "Filters" }}
+
+        <svg
+          class="filter-chevron"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.7"
+        >
+          <path d="m6 9 6 6 6-6" />
+        </svg>
+      </button>
+
+      <button
+        *ngIf="auth.canCreateRecords()"
+        type="button"
+        class="primary-button"
+        [disabled]="loading || actionLoading"
+        (click)="openAddRecord()"
+      >
+        + Add Record
+      </button>
+
+      <button
+        type="button"
+        class="secondary-button"
+        [disabled]="loading || actionLoading"
+        (click)="loadRecords()"
+      >
+        ↻ Refresh
+      </button>
+
+      <button
+        type="button"
+        class="secondary-button"
+        [disabled]="!canExport"
+        [attr.title]="totalRecords === 0 ? 'No records available to export' : 'Export filtered records and visible columns'"
+        (click)="exportCsv()"
+      >
+        {{ exporting ? "Exporting..." : "↓ Export CSV" }}
+      </button>
+    </div>
+  </section>
+
+  <!-- SUMMARY CARDS -->
+
+  <section class="summary-grid">
+    <article class="summary-card">
+      <span>FILTERED RECORDS</span>
+
+      <strong>
+        {{ report ? (totalRecords | number) : "—" }}
+      </strong>
+
+      <small>Matching records</small>
+    </article>
+
+    <article class="summary-card">
+      <span>UNIQUE EMPLOYEES</span>
+
+      <strong>
+        {{ report ? (uniqueEmployees | number) : "—" }}
+      </strong>
+
+      <small>Distinct employee Iqamas</small>
+    </article>
+
+    <article class="summary-card cost-summary">
+      <span>TOTAL FILTERED COST</span>
+
+      <strong>
+        <small>SAR</small>
+        {{ report ? (totalCost | number: "1.2-2") : "—" }}
+      </strong>
+
+      <small>All matching records</small>
+    </article>
+  </section>
+
+  <!-- MESSAGES -->
+
+  <div class="message error" role="alert" *ngIf="errorMessage">
+    {{ errorMessage }}
+  </div>
+
+  <div class="message success" role="status" *ngIf="successMessage">
+    {{ successMessage }}
+  </div>
+
+  <!-- SEARCH & FILTERS -->
+
+  <section class="panel filter-panel" id="records-filter-panel"
+[hidden]="!showFilters">
+    <div class="panel-heading">
+      <div>
+        <h2>Search & Filters</h2>
+        <p>Refine your employee records.</p>
+      </div>
+    </div>
+
+    <form (ngSubmit)="applyFilters()">
+      <div class="filter-grid">
+        <div class="field search-field">
+          <label>GLOBAL SEARCH</label>
+
+          <input
+            type="search"
+            name="search"
+            [(ngModel)]="search"
+            placeholder="Employee, Iqama, serial number..."
+          />
+        </div>
+
+        <div class="field">
+          <label>EMPLOYEE ID</label>
+
+          <input
+            name="employeeId"
+            [(ngModel)]="employeeId"
+            placeholder="Employee ID"
+          />
+        </div>
+
+        <div class="field">
+          <label>IQAMA NUMBER</label>
+
+          <input
+            name="iqamaNumber"
+            [(ngModel)]="iqamaNumber"
+            placeholder="Iqama number"
+          />
+        </div>
+
+        <div class="field"><label for="records-client">CLIENT NAME</label><input id="records-client" name="client" [(ngModel)]="client" list="records-client-names" placeholder="All clients"/><datalist id="records-client-names"><option *ngFor="let c of clients" [value]="c"></option></datalist></div>
+        <div class="field">
+          <label>PROJECT</label>
+
+          <input
+            name="project"
+            [(ngModel)]="project"
+            placeholder="Exact project name"
+          />
+        </div>
+
+        <div class="field">
+          <label>IQAMA PROFESSION</label>
+
+          <input
+            name="profession"
+            [(ngModel)]="profession"
+            placeholder="Exact profession"
+          />
+        </div>
+
+        <div class="field">
+          <label>JOB TITLE</label>
+
+          <input
+            name="jobTitle"
+            [(ngModel)]="jobTitle"
+            placeholder="Exact job title"
+          />
+        </div>
+
+        <div class="field">
+          <label>DATE CATEGORY</label>
+
+          <select name="dateField" [(ngModel)]="dateField">
+            <option *ngFor="let field of dateFields" [value]="field.value">
+              {{ field.label }}
+            </option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label>FROM DATE</label>
+
+          <input
+            type="date"
+            name="dateFrom"
+            [(ngModel)]="dateFrom"
+            [disabled]="!dateField"
+          />
+        </div>
+
+        <div class="field">
+          <label>TO DATE</label>
+
+          <input
+            type="date"
+            name="dateTo"
+            [(ngModel)]="dateTo"
+            [disabled]="!dateField"
+          />
+        </div>
+
+        <div class="field">
+          <label>SORT BY</label>
+
+          <select name="sortBy" [(ngModel)]="sortBy">
+            <option *ngFor="let field of sortFields" [value]="field.value">
+              {{ field.label }}
+            </option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label>SORT DIRECTION</label>
+
+          <select name="sortDirection" [(ngModel)]="sortDirection">
+            <option value="desc">Descending</option>
+            <option value="asc">Ascending</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="filter-footer">
+        <label class="checkbox-label" *ngIf="auth.isAdmin()">
+          <input
+            type="checkbox"
+            name="includeDeleted"
+            [(ngModel)]="includeDeleted"
+          />
+
+          Include deleted records
+        </label>
+
+        <div class="filter-buttons">
+          <button
+            type="button"
+            class="secondary-button"
+            [disabled]="loading || actionLoading"
+            (click)="clearFilters()"
+          >
+            Clear Filters
+          </button>
+
+          <button
+            type="submit"
+            class="primary-button"
+            [disabled]="loading || actionLoading"
+          >
+            {{ loading ? "Searching..." : "Apply Filters" }}
+          </button>
+        </div>
+      </div>
+    </form>
+  </section>
+
+  <!-- RECORDS GRID -->
+
+  <section class="panel grid-panel">
+    <div class="grid-header">
+      <div>
+        <h2>Sponsorship Records</h2>
+
+        <p>{{ totalRecords | number }} records found</p>
+      </div>
+
+      <div class="grid-controls">
+        <!-- COLUMN SELECTOR -->
+
+        <details class="columns-menu">
+          <summary class="secondary-button">
+            ▥ Columns ({{ visibleColumns.length }}/34)
+          </summary>
+
+          <div class="columns-dropdown">
+            <div class="columns-heading">
+              <strong>Visible Columns</strong>
+
+              <div class="column-actions">
+                <button type="button" (click)="showAllColumns()">All</button>
+
+                <button type="button" (click)="resetColumns()">Reset</button>
+              </div>
+            </div>
+
+            <div class="columns-list">
+              <label class="checkbox-label" *ngFor="let column of columns">
+                <input
+                  type="checkbox"
+                  [checked]="selectedColumns.has(column.field)"
+                  [disabled]="column.field === 'Serial Number'"
+                  (change)="toggleColumn(column.field)"
+                />
+
+                {{ column.label }}
+              </label>
+            </div>
+          </div>
+        </details>
+
+        <select
+          class="page-size"
+          [ngModel]="pageSize"
+          [disabled]="loading"
+          (ngModelChange)="changePageSize($event)"
+          aria-label="Records per page"
+        >
+          <option *ngFor="let size of pageSizes" [ngValue]="size">
+            {{ size }} / page
+          </option>
+        </select>
+      </div>
+    </div>
+
+    <!-- LOADING STATE -->
+
+    <div class="loading-bar" *ngIf="loading">
+      <span></span>
+    </div>
+
+    <!-- DATA TABLE -->
+
+    <div class="table-container">
+      <table class="records-table">
+        <thead>
+          <tr>
+            <th class="status-column">STATUS</th>
+
+            <th
+              *ngFor="let column of visibleColumns"
+              [class.money-cell]="column.type === 'currency'"
+            >
+              <button
+                type="button"
+                class="sort-button"
+                *ngIf="isSortable(column.field); else staticHeader"
+                [disabled]="loading"
+                (click)="sortColumn(column.field)"
+              >
+                {{ column.label }}
+
+                <span>
+                  {{ sortIndicator(column.field) }}
+                </span>
+              </button>
+
+              <ng-template #staticHeader>
+                {{ column.label }}
+              </ng-template>
+            </th>
+
+            <th class="actions-column">ACTIONS</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr
+            *ngFor="let record of records; trackBy: trackRecord"
+            [class.deleted-row]="record.isDeleted"
+          >
+            <td>
+              <span class="status-badge" [class.deleted]="record.isDeleted">
+                <span class="status-dot"></span>
+
+                {{ record.isDeleted ? "Deleted" : "Active" }}
+              </span>
+            </td>
+
+            <td
+              *ngFor="let column of visibleColumns"
+              [class.money-cell]="column.type === 'currency'"
+              [class.serial-cell]="column.field === 'Serial Number'"
+              [class.employee-cell]="column.field === 'Employee Name'"
+              [class.total-cell]="
+                column.field === 'Total Cost Charged to Astra'
+              "
+            >
+              {{ formatValue(record, column) }}
+            </td>
+
+            <td class="actions-cell">
+              <div class="row-actions">
+                <button
+                  type="button"
+                  class="action-button view"
+                  title="View record"
+                  (click)="viewRecord(record)"
+                  aria-label="View record"
+                >
+                  <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                    <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>
+                  </svg>
+                </button>
+
+                <button
+                  *ngIf="auth.isAdmin() && !record.isDeleted"
+                  type="button"
+                  class="action-button edit"
+                  [disabled]="loading || actionLoading"
+                  (click)="openEditRecord(record)"
+                  title="Edit record"
+                  aria-label="Edit record"
+                >
+                  <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                    <path d="m14 5 5 5"/><path d="M4 20l4.5-1 12-12a2.1 2.1 0 0 0-3-3l-12 12L4 20Z"/>
+                  </svg>
+                </button>
+
+                <button
+                  *ngIf="auth.isAdmin() && !record.isDeleted"
+                  type="button"
+                  class="action-button danger"
+                  [disabled]="actionLoading || loading"
+                  title="Delete record"
+                  (click)="deleteRecord(record)"
+                  aria-label="Delete record"
+                >
+                  <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                    <path d="M3 6h18M8 6V4h8v2M5 6l1 14h12l1-14M10 10v6M14 10v6"/>
+                  </svg>
+                </button>
+
+                <button
+                  *ngIf="auth.isAdmin() && record.isDeleted"
+                  type="button"
+                  class="action-button restore"
+                  [disabled]="actionLoading || loading"
+                  title="Restore record"
+                  (click)="restoreRecord(record)"
+                  aria-label="Restore record"
+                >
+                  <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                    <path d="M3 3v6h6M3 9a9 9 0 1 1 1 9"/>
+                  </svg>
+                </button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="empty-state" *ngIf="!records.length">
+        <div class="empty-icon">▤</div>
+
+        <h3>
+          {{
+            loading
+              ? "Loading records..."
+              : errorMessage
+                ? "Unable to load records"
+                : "No records found"
+          }}
+        </h3>
+
+        <p>
+          {{
+            loading
+              ? "Retrieving information from the server."
+              : "Try changing your search or filters."
+          }}
+        </p>
+      </div>
+    </div>
+
+    <!-- PAGINATION -->
+
+    <footer class="grid-footer">
+      <span>
+        Showing {{ startRecord }}–{{ endRecord }} of
+        {{ totalRecords | number }} records
+      </span>
+
+      <div class="pagination">
+        <button
+          type="button"
+          [disabled]="page <= 1 || loading"
+          (click)="goToPage(1)"
+        >
+          «
+        </button>
+
+        <button
+          type="button"
+          [disabled]="page <= 1 || loading"
+          (click)="goToPage(page - 1)"
+        >
+          ‹
+        </button>
+
+        <span class="page-indicator">
+          {{ totalPages ? page : 0 }}
+          / {{ totalPages }}
+        </span>
+
+        <button
+          type="button"
+          [disabled]="page >= totalPages || loading"
+          (click)="goToPage(page + 1)"
+        >
+          ›
+        </button>
+
+        <button
+          type="button"
+          [disabled]="page >= totalPages || loading"
+          (click)="goToPage(totalPages)"
+        >
+          »
+        </button>
+      </div>
+    </footer>
+  </section>
+</div>
+
+<!-- RECORD DETAILS POPUP -->
+
+<div
+  class="modal-backdrop"
+  *ngIf="selectedRecord as record"
+  (click)="closeRecord()"
+>
+  <section
+    class="details-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Employee record details"
+    (click)="$event.stopPropagation()"
+    (keydown.escape)="closeRecord()"
+  >
+    <header class="modal-header">
+      <div>
+        <div class="eyebrow">EMPLOYEE RECORD</div>
+
+        <h2>{{ record["Employee Name"] }}</h2>
+
+        <p>
+          {{ record["Serial Number"] }}
+          · Iqama {{ record["Employee Iqama Number"] }}
+        </p>
+      </div>
+
+      <button
+        type="button"
+        class="close-button"
+        aria-label="Close record"
+        (click)="closeRecord()"
+      >
+        ×
+      </button>
+    </header>
+
+    <div class="modal-content">
+      <div class="details-grid">
+        <div class="detail-item" *ngFor="let column of columns">
+          <label>{{ column.label }}</label>
+
+          <strong [class.amount]="column.type === 'currency'">
+            <span
+              *ngIf="
+                column.type === 'currency' &&
+                formatValue(record, column) !== '—'
+              "
+            >
+              SAR
+            </span>
+
+            {{ formatValue(record, column) }}
+          </strong>
+        </div>
+      </div>
+    </div>
+
+    <footer class="modal-footer">
+      <button type="button" class="secondary-button" (click)="closeRecord()">
+        Close Record
+      </button>
+    </footer>
+  </section>
+</div>
+
+<app-record-form
+  *ngIf="recordFormOpen"
+  [serialNumber]="editingSerialNumber"
+  (saved)="onRecordSaved($event)"
+  (closed)="closeRecordForm()"
+>
+</app-record-form>
