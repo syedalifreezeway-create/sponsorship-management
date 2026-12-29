@@ -1,9 +1,8 @@
 
-import { Component } from '@angular/core';
+import { Component, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
-import { finalize } from 'rxjs';
 
 import { AuthService } from '../../services/auth.service';
 
@@ -24,9 +23,12 @@ export class Login {
   errorMessage = '';
   successMessage = '';
 
+  loadingMessage = 'Authenticating your credentials securely.';
+
   constructor(
     private authService: AuthService,
-    private router: Router
+    private router: Router,
+    private cdr: ChangeDetectorRef
   ) {}
 
   onSubmit(event: Event): void {
@@ -46,36 +48,72 @@ export class Login {
 
     this.loading = true;
 
+    this.loadingMessage =
+      'Authenticating your credentials securely.';
+
     this.authService.login(
       this.username,
       this.password,
       this.rememberMe
-    ).pipe(
-      finalize(() => this.loading = false)
     ).subscribe({
 
-      next: result => {
+      next: async result => {
 
         this.password = '';
         this.showPassword = false;
 
-        if (result.mustChangePassword) {
-          this.router.navigate(['/change-password']);
-        } else {
-          this.router.navigate(['/dashboard']);
+        this.loadingMessage =
+          'Authentication successful. Preparing your workspace...';
+
+        this.cdr.markForCheck();
+
+        try {
+
+          const destination = result.mustChangePassword
+            ? '/change-password'
+            : '/dashboard';
+
+          const navigated = await this.router.navigate([
+            destination
+          ]);
+
+          if (!navigated) {
+            this.loading = false;
+
+            this.errorMessage =
+              'Unable to open your workspace. Please try again.';
+
+            this.cdr.markForCheck();
+          }
+
+        } catch {
+
+          this.loading = false;
+
+          this.errorMessage =
+            'Unable to open your workspace. Please try again.';
+
+          this.cdr.markForCheck();
+
         }
 
       },
 
       error: error => {
 
+        this.loading = false;
+
         this.errorMessage =
           error.status === 0
             ? 'Unable to connect to the server.'
             : error.message || 'Login failed.';
 
+        this.cdr.markForCheck();
+
       }
 
     });
+
   }
+
 }

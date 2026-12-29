@@ -1,4 +1,5 @@
-<div class="login-page">
+<div class="login-page" [attr.inert]="loading ? '' : null"
+  [attr.aria-busy]="loading">
   <div class="login-layout">
     <section class="brand-section">
       <div class="brand-top">
@@ -44,5 +45,33 @@
         <div class="security-note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-8 9-8 9S4 17 4 12V6z"/><path d="m9 12 2 2 4-4"/></svg> For authorized team members only.</div>
       </div>
     </section>
+  </div>
+</div>
+
+<div
+  class="login-loading-overlay"
+  *ngIf="loading"
+  role="status"
+  aria-live="polite"
+  aria-label="Signing in"
+>
+  <div class="login-loader-card">
+
+    <div class="loader-ring">
+      <div class="loader-logo"></div>
+    </div>
+
+    <h3>Accessing your workspace</h3>
+
+    <p>{{ loadingMessage }}</p>
+
+    <div class="loader-progress">
+      <span></span>
+    </div>
+
+    <div class="loader-footer">
+      FREEZE WAY · SECURE ACCESS
+    </div>
+
   </div>
 </div>

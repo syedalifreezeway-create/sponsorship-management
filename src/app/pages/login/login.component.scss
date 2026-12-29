@@ -224,3 +224,198 @@ input:focus {
   :host::before { background-position: center; background-size: 85vw; opacity: .07; }
 }
 /* On very short displays or with validation messages, scrolling remains available. */
+/* ==========================================
+   PREMIUM FULL-SCREEN LOGIN LOADER
+   ========================================== */
+
+.login-loading-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 20px;
+  background: rgba(221, 237, 232, 0.72);
+
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+
+  cursor: wait;
+
+  animation: loader-fade-in 0.25s ease;
+}
+
+.login-loader-card {
+  width: 360px;
+  max-width: 100%;
+  padding: 36px 28px;
+
+  text-align: center;
+
+  background: linear-gradient(
+    145deg,
+    #ffffff,
+    #edf7f3
+  );
+
+  border: 1px solid #ffffff;
+  border-radius: 24px;
+
+  box-shadow:
+    0 24px 70px rgba(8, 118, 111, 0.18),
+    inset 0 1px 0 #ffffff;
+}
+
+/* Animated circular loading ring */
+
+.loader-ring {
+  position: relative;
+
+  width: 100px;
+  height: 100px;
+
+  margin: 0 auto 25px;
+
+  display: grid;
+  place-items: center;
+}
+
+.loader-ring::before {
+  content: "";
+
+  position: absolute;
+  inset: 0;
+
+  border: 4px solid #d5e9e3;
+  border-top-color: #08766f;
+  border-right-color: #36c6ad;
+  border-radius: 50%;
+
+  animation: login-loader-spin 0.9s linear infinite;
+}
+
+/* Original Freeze Way logo */
+
+.loader-logo {
+  width: 68px;
+  height: 68px;
+
+  background:
+    #0c2324
+    url('../../../assets/branding/freeze-way-logo.webp')
+    no-repeat center / contain;
+
+  border-radius: 16px;
+
+  box-shadow: 0 5px 20px #08766f25;
+
+  animation: loader-logo-pulse 2s ease-in-out infinite;
+}
+
+.login-loader-card h3 {
+  margin: 0 0 10px;
+  color: #193c38;
+  font-size: 21px;
+  font-weight: 750;
+}
+
+.login-loader-card p {
+  margin: 0;
+  color: #526963;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* Animated progress bar */
+
+.loader-progress {
+  position: relative;
+  overflow: hidden;
+
+  width: 100%;
+  height: 5px;
+
+  margin: 26px 0 20px;
+
+  border-radius: 20px;
+  background: #d7e9e3;
+}
+
+.loader-progress span {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+
+  width: 40%;
+  border-radius: 20px;
+
+  background: linear-gradient(
+    90deg,
+    #36c6ad,
+    #08766f,
+    #064d52
+  );
+
+  animation: loader-progress-slide 1.4s ease-in-out infinite;
+}
+
+.loader-footer {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.6px;
+  color: #08766f;
+}
+
+/* Animations */
+
+@keyframes login-loader-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes loader-fade-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes loader-logo-pulse {
+  0%, 100% {
+    transform: scale(1);
+  }
+
+  50% {
+    transform: scale(0.94);
+  }
+}
+
+@keyframes loader-progress-slide {
+  from {
+    left: -40%;
+  }
+
+  to {
+    left: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .login-loading-overlay,
+  .loader-ring::before,
+  .loader-logo,
+  .loader-progress span {
+    animation: none;
+  }
+
+  .loader-progress span {
+    left: 30%;
+  }
+}
