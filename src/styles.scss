@@ -261,3 +261,42 @@ select option:checked {
     min-width: 0;
   }
 }
+
+
+/* ==========================================
+   GLOBAL MODAL STACKING FIX
+   ========================================== */
+
+.page-content {
+  isolation: auto !important;
+  z-index: auto !important;
+}
+
+/* Remove stacking restrictions when a popup is open */
+
+.app-shell:has(.entry-backdrop) .page-content,
+.app-shell:has(.entry-backdrop) .main-area {
+  isolation: auto !important;
+  z-index: auto !important;
+  transform: none !important;
+  filter: none !important;
+  contain: none !important;
+}
+
+/* Keep popup above sidebar and header */
+
+.entry-backdrop {
+  z-index: 99999 !important;
+}
+
+/* Lock background scrolling while entry popup is open */
+
+html:has(.entry-backdrop),
+body:has(.entry-backdrop) {
+  overflow: hidden !important;
+  overscroll-behavior: none;
+}
+
+.app-shell:has(.entry-backdrop) .page-content {
+  overflow: hidden !important;
+}
